@@ -16,11 +16,16 @@
       "side"
     ]
   },
-  "notes": "Word 打印新增一纸两页、一纸四页、小册子拼版、手动双面与拼版 PDF 导出。首次手动双面建议先试两张纸，确认翻纸方向。",
+  "notes": "Word 打印新增一纸两页、一纸四页、小册子拼版、手动双面与拼版 PDF 导出。首次手动双面建议先试两张纸，确认翻纸方向。\n百度网盘按钮是安装版。便携版网盘链接：https://pan.baidu.com/s/1Pf7L0OzDlH7rEHQ-sWEDDg?pwd=AXEL（提取码 AXEL）。",
   "serialUrlAlt": "https://pan.baidu.com/s/1qMf8D9iNvo7R5zAS8fkaDA?pwd=AXEL",
   "licenseUrlAlt": "https://pan.baidu.com/s/1qMf8D9iNvo7R5zAS8fkaDA?pwd=AXEL",
   "setupSha256": "22ec15d9a5d916f9803742e185fd7c7958cd4c451df852014c7c2e2145bfbeca",
   "portableSha256": "0c7d0cf96af301bc179e5a078295a29cda9e46708b7829bbaf700c08efd13792",
   "setupSize": 82049852,
-  "portableSize": 81760873
+  "portableSize": 81760873,
+  "setupUrlAlt": "https://pan.baidu.com/s/1sNSITNodt6Dn4raL0huueA?pwd=AXEL",
+  "portableUrlAlt": "https://pan.baidu.com/s/1Pf7L0OzDlH7rEHQ-sWEDDg?pwd=AXEL",
+  "panUrl": "https://pan.baidu.com/s/1sNSITNodt6Dn4raL0huueA?pwd=AXEL",
+  "panCode": "AXEL",
+  "panName": "百度网盘安装版"
 }
