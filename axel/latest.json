@@ -1,7 +1,7 @@
 {
-  "version": "1.0.65",
-  "setupUrl": "https://github.com/majianglong500-sketch/axellab-web/releases/download/axel-v1.0.65/AXEL-Setup-1.0.65.exe",
-  "portableUrl": "https://github.com/majianglong500-sketch/axellab-web/releases/download/axel-v1.0.65/AXEL-Portable-1.0.65.exe",
+  "version": "1.0.86",
+  "setupUrl": "https://github.com/majianglong500-sketch/axellab-web/releases/download/axel-v1.0.86/AXEL-Setup-1.0.86.exe",
+  "portableUrl": "https://github.com/majianglong500-sketch/axellab-web/releases/download/axel-v1.0.86/AXEL-Portable-1.0.86.exe",
   "ad": {
     "enabled": false,
     "image": "https://axellab.org/assets/ad/banner.png",
@@ -16,16 +16,11 @@
       "side"
     ]
   },
-  "setupUrlAlt": "https://pan.baidu.com/s/1su8xmK2WrpVarDDwa1XGBA?pwd=AXEL",
-  "portableUrlAlt": "https://pan.baidu.com/s/16DwQ3HC1Apc-SdcU7o482w?pwd=AXEL",
-  "panUrl": "https://pan.baidu.com/s/1su8xmK2WrpVarDDwa1XGBA?pwd=AXEL",
-  "panCode": "AXEL",
-  "panName": "百度网盘",
-  "notes": "1.0.65 测试版：报价里「更多」可发微信长图（合计在前，一项一张卡片，不含成本、毛利和参考价，复制图片后到微信粘贴即可）；Word 可插二维码、文本可转表格；网卡识别小修；文件共享打开不再卡约 10 秒（先出「正在打开…」，断开的盘不会再把界面拖住）。本包也包含此前 1.0.64 内容。正式版仍是 1.0.51。GitHub 安装包/便携版与百度网盘备用均已是本版。",
+  "notes": "Word 打印新增一纸两页、一纸四页、小册子拼版、手动双面与拼版 PDF 导出。首次手动双面建议先试两张纸，确认翻纸方向。",
   "serialUrlAlt": "https://pan.baidu.com/s/1qMf8D9iNvo7R5zAS8fkaDA?pwd=AXEL",
   "licenseUrlAlt": "https://pan.baidu.com/s/1qMf8D9iNvo7R5zAS8fkaDA?pwd=AXEL",
-  "setupSha256": "ce3dbfdb8998639df2c00c6ccb40cfa54975df93396e3d8b57722db1342bc1c2",
-  "portableSha256": "4385a5abe592a186fe091d93c7033a1059e55b7173a49ef5acbb62a2a9f78adb",
-  "setupSize": 82067368,
-  "portableSize": 81778345
+  "setupSha256": "22ec15d9a5d916f9803742e185fd7c7958cd4c451df852014c7c2e2145bfbeca",
+  "portableSha256": "0c7d0cf96af301bc179e5a078295a29cda9e46708b7829bbaf700c08efd13792",
+  "setupSize": 82049852,
+  "portableSize": 81760873
 }
