@@ -7,6 +7,10 @@ const PATH = "/api/carve-license";
 const PREFIX = "carve:v1:grant:";
 const PRODUCT = "axel-carve";
 const RELEASE = "4.0.51-web1";
+const RELEASE52 = "4.0.52";
+// Public half of this edition's one-time X25519 build key. No caller can
+// choose or replace a recipient. Never put its private half in source control.
+const BUILD52 = "mhqKOut0tTDO7xcueZxyX2zPjQuQcpK1jfByM54CF1g";
 const LEASE = 7 * 86400000;
 const MACHINE = /^KYD4(?:-[A-F0-9]{4}){6}$/;
 const serialRE = /^AXC4(?:-[A-HJ-NP-Z2-9]{5}){5}$/;
@@ -51,10 +55,44 @@ async function recipient(spki) {
 // A fixed, domain-separated Ed25519 signature is stable for this exact edition.
 // Neither the derivation signature nor the raw workspace key is returned.
 // Do not change the issuer or the release label without rebuilding the desktop.
-async function wrapWorkspace(env, key) {
+async function wrapWorkspace(env, key, edition = RELEASE) {
+  if(edition === RELEASE52) {
+    const secret = await workspace52(env);
+    try{return encode(await crypto.subtle.encrypt({name:"RSA-OAEP",label:bytes(edition)},key,secret))}
+    finally{secret.fill(0)}
+  }
   const material=await signToken(env,{purpose:"axel-carve/workspace-key/v1",release:RELEASE});
   const secret=await crypto.subtle.digest("SHA-256",bytes(material));
   return encode(await crypto.subtle.encrypt({name:"RSA-OAEP",label:bytes(RELEASE)},key,secret));
+}
+// Release encryption uses X25519 + HKDF-SHA256. A public descriptor lets
+// the release builder encrypt without signing credentials or a build token.
+// Only a verified, device-bound grant can obtain the wrapped workspace key.
+async function server52(env,extractable) {
+  const seed=await signToken(env,{purpose:"axel-carve/x25519/v1",release:RELEASE52});
+  // RFC 8410 PKCS#8 for a 32-byte X25519 private key
+  const der=new Uint8Array(48);
+  der.set([0x30,0x2e,2,1,0,0x30,5,6,3,0x2b,0x65,0x6e,4,0x22,4,0x20]);
+  der.set(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes(seed))),16);
+  try{return await crypto.subtle.importKey("pkcs8",der,"X25519",extractable,["deriveBits"])}
+  finally{der.fill(0)}
+}
+async function workspace52(env) {
+  const server=await server52(env,false);
+  const peer=await crypto.subtle.importKey("raw",decode(BUILD52),"X25519",false,[]);
+  const shared=new Uint8Array(await crypto.subtle.deriveBits({name:"X25519",public:peer},server,256));
+  try{
+    const key=await crypto.subtle.importKey("raw",shared,"HKDF",false,["deriveBits"]);
+    return new Uint8Array(await crypto.subtle.deriveBits({name:"HKDF",hash:"SHA-256",salt:bytes(RELEASE52),
+      info:bytes("axel-carve/workspace/v2/"+BUILD52)},key,256));
+  }finally{shared.fill(0)}
+}
+async function public52(env) {
+  const k=await crypto.subtle.importKey("pkcs8",decode(env.AXEL_LICENSE_SIGN_KEY.trim()),"Ed25519",true,["sign"]);
+  const {x:issuer}=await crypto.subtle.exportKey("jwk",k);
+  const {x:server}=await crypto.subtle.exportKey("jwk",await server52(env,true));
+  if(!issuer||!server||decode(issuer).length!==32||decode(server).length!==32)throw Error();
+  return response({release:RELEASE52,issuer,server,builder:BUILD52});
 }
 async function build(env,b) {
   // Authorized offline packager only. Never send the private JWK to the client.
@@ -62,7 +100,8 @@ async function build(env,b) {
   const k=await crypto.subtle.importKey("pkcs8",decode(env.AXEL_LICENSE_SIGN_KEY.trim()),{name:"Ed25519"},true,["sign"]);
   const {x}=await crypto.subtle.exportKey("jwk",k);
   if(!x || decode(x).length!==32) throw Error();
-  return response({ok:true,release:RELEASE,issuer:x,wrapped:await wrapWorkspace(env,recipientKey.key)});
+  const release=b.release===RELEASE52?RELEASE52:RELEASE;
+  return response({ok:true,release,issuer:x,wrapped:await wrapWorkspace(env,recipientKey.key,release)});
 }
 function safeRow(r) {
   return {id:r.id,tail:r.tail,device:r.device,note:r.note,created:r.created,changed:r.changed,
@@ -92,7 +131,7 @@ async function manage(store,b) {
   return response({ok:true,row:safeRow(row)});
 }
 async function activate(store,env,b) {
-  if(b.release!==RELEASE||typeof b.serial!=="string"||!serialRE.test(b.serial)||
+  if(![RELEASE,RELEASE52].includes(b.release)||typeof b.serial!=="string"||!serialRE.test(b.serial)||
     typeof b.nonce!=="string"||!/^[A-Za-z0-9_-]{32}$/.test(b.nonce))return fail("invalid",400);
   const id=await digest(bytes(b.serial));
   const row=await store.get(PREFIX+id,{type:"json"});
@@ -102,12 +141,16 @@ async function activate(store,env,b) {
   if(row.device!==who.device)return fail("device",403);
   if(row.locked!==false)return fail("locked",403);
   const issued=Date.now();
-  const payload={v:2,product:PRODUCT,release:RELEASE,id,device:who.device,nonce:b.nonce,
-    issued,until:issued+LEASE,wrapped:await wrapWorkspace(env,who.key)};
+  const payload={v:2,product:PRODUCT,release:b.release,id,device:who.device,nonce:b.nonce,
+    issued,until:issued+LEASE,wrapped:await wrapWorkspace(env,who.key,b.release)};
   return response({ok:true,token:await signToken(env,payload)});
 }
 export async function handleCarve(request,env) {
   const url=new URL(request.url), path=url.pathname;
+  if(path===PATH+"/public-4.0.52"&&request.method==="GET"&&!url.search){
+    if(!env.AXEL_LICENSE||!env.AXEL_LICENSE_SIGN_KEY?.trim())return fail("unconfigured",503);
+    try{return await public52(env)}catch{return fail("unavailable",503)}
+  }
   const list=path===PATH && request.method==="GET";
   const admin=path===PATH+"/admin" && request.method==="POST";
   const packaging=path===PATH+"/build" && request.method==="POST";
@@ -122,7 +165,7 @@ export async function handleCarve(request,env) {
   try{
     if(list){
       const rows=(await listRecords(store,PREFIX)).map(safeRow).sort((a,b)=>b.changed-a.changed);
-      return response({ok:true,release:RELEASE,rows});
+      return response({ok:true,release:RELEASE52,rows});
     }
     if(admin){
       if(b.action==="issue")await signToken(env,{purpose:"axel-carve/issuer-check/v1"});
