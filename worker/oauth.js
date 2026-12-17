@@ -18,6 +18,7 @@
  */
 import { handleAxelPresence } from "./axel-presence.js";
 import { handleAxelLicense } from "./axel-license.js";
+import { handleCarve } from "./carve-license.js";
 import { jsLiteral, safeEqual } from "./util.js";
 
 const DEFAULT_REPO = "majianglong500-sketch/axellab-web";
@@ -178,6 +179,9 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/$/, "") || "/";
+    if (path === "/api/carve-license" || path.startsWith("/api/carve-license/")) {
+      return handleCarve(request, env);
+    }
 
     if (path === "/api/axel-license" || path.startsWith("/api/axel-license/")) {
       return handleAxelLicense(request, env);
