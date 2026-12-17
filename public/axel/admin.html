@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>AXEL · 在线概况</title>
+  <title>AXEL · 软件授权管理</title>
   <style>
     :root {
       --bg: #060709;
@@ -101,6 +101,22 @@
       margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--line);
       color: var(--muted); font-size: 12px; line-height: 1.7; max-width: 720px;
     }
+    #products{margin:26px 0 18px;border-bottom:1px solid var(--line);padding-bottom:14px;align-items:center}
+    #products button[aria-pressed]{background:var(--soft);color:var(--ink);border:1px solid var(--line-strong)}
+    #products button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+    #carveExit{margin-left:auto}
+    #carveForm{margin:20px 0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;gap:14px;align-items:end}
+    #carveForm label{font-size:14px;display:grid;gap:6px;min-width:0}
+    #carveForm button{min-height:46px;justify-content:center}
+    #carveOut{padding:18px;background:var(--soft);border:1px solid var(--accent);border-radius:12px}
+    #carveCode{max-width:400px}
+    #carvePanel .hint,#carveStatus{font-size:14px;color:#babdbb;line-height:1.7}
+    #carveStatus{min-height:24px;margin-top:10px}
+    #carveStatus[data-error=true]{color:#ff948b}
+    .carveList{overflow-x:auto;background:var(--bg-elev);border:1px solid var(--line-strong);border-radius:12px;margin-bottom:16px}
+    .carveList td{vertical-align:middle}
+    .carveList .btn{margin-right:6px}
+    @media(max-width:760px){#carveForm{grid-template-columns:1fr}#products .btn{padding:10px}#carveExit{margin-left:0}}
   </style>
 </head>
 <body>
@@ -111,8 +127,8 @@
     </div>
 
     <p class="kicker">AXEL Presence</p>
-    <h1>在线概况</h1>
-    <p class="lead">查看已激活客户端的心跳上报。仅显示机器码哈希、版本、可选公司简称与大致地区，不含报价明细与联系方式。</p>
+    <h1>软件授权管理</h1>
+    <p class="lead">管理 AXEL 报价和刻影的授权，查看报价软件在线情况。</p>
 
     <div id="gate" class="gate panel show">
       <label for="token">管理口令（与 Cloudflare 环境变量 AXEL_ADMIN_TOKEN 相同）</label>
@@ -126,6 +142,33 @@
     </div>
 
     <div id="dash" class="panel">
+      <div class="row" id="products" aria-label="选择软件">
+        <button type="button" class="btn" id="quoteTab" aria-pressed="true">AXEL 报价</button>
+        <button type="button" class="btn" id="carveTab" aria-pressed="false">AXEL 刻影</button>
+        <button type="button" class="btn btn-ghost" id="carveExit" hidden>退出</button>
+      </div>
+      <section id="carvePanel" hidden>
+        <h2>刻影授权管理</h2>
+        <p class="hint">仅适用于刻影联网授权版。每个号码绑定一个设备码，首次激活需要联网，续签后最多离线使用 7 天。旧版 AX51 离线号不受这里的操作影响。</p>
+        <form id="carveForm" autocomplete="off">
+          <label>刻影设备码<input id="carveDevice" class="inp" maxlength="48" required placeholder="从客户的刻影激活页复制 KYD4 设备码" spellcheck="false"></label>
+          <label>客户备注（选填）<input id="carveNote" class="inp" maxlength="64" placeholder="公司简称或订单编号"></label>
+          <button class="btn btn-primary" id="carveIssue" type="submit" disabled>生成刻影序列号</button>
+        </form>
+        <div id="carveOut" hidden>
+          <p>序列号只显示这一次，请复制并妥善保管。</p>
+          <div class="row"><input class="inp" id="carveCode" aria-label="新刻影序列号" readonly><button type="button" class="btn btn-ghost" id="carveCopy">复制</button><button type="button" class="btn btn-ghost" id="carveDismiss">收起</button></div>
+        </div>
+        <p id="carveStatus" role="status" aria-live="polite"></p>
+        <div class="lic-tools">
+          <input type="search" class="inp" id="carveSearch" aria-label="筛选刻影授权" placeholder="查备注、设备码或号码末六位">
+          <button type="button" class="btn btn-ghost btn-sm" id="carveRefresh">刷新</button>
+          <span id="carveCount" class="hint"></span>
+        </div>
+        <div class="carveList"><table><thead><tr><th>状态</th><th>客户备注</th><th>号码末六位</th><th>绑定设备</th><th>发号时间</th><th>操作</th></tr></thead><tbody id="carveRows"></tbody></table></div>
+        <p class="hint">停用或换机后，旧设备在下次成功联网核验时失效。已打开的工程可以先保存。授权服务不接收图纸、照片、模型或刀路。</p>
+      </section>
+      <div id="quotePanel">
       <div class="stats">
         <div class="stat"><div class="lbl">当前在线</div><div class="num online" id="onlineCount">—</div></div>
         <div class="stat"><div class="lbl">总上报数</div><div class="num" id="totalCount">—</div></div>
@@ -194,6 +237,7 @@
           <tbody id="licBody"><tr><td colspan="9" class="empty">加载中…</td></tr></tbody>
         </table>
       </div>
+      </div>
     </div>
 
     <div class="privacy">
@@ -218,6 +262,7 @@
   function setToken(t) { try { if (t) sessionStorage.setItem(KEY, t); else sessionStorage.removeItem(KEY); } catch (e) {} }
 
   function showGate(msg) {
+    resetCarve();
     gate.classList.add("show");
     dash.classList.remove("show");
     if (msg) { gateErr.hidden = false; gateErr.textContent = msg; }
@@ -428,6 +473,124 @@
   load = async function () { await _load(); licLoad(); };
   document.getElementById("btnRefresh").onclick = load;
 
+  // Each product has independent controls and data. No change to the Quote API.
+  const byId = id => document.getElementById(id);
+  const carveURL = "/api/carve-license";
+  let carveRows=[], carveEpoch=0, carveBusy=false, carveReady=false;
+  function carveMsg(message,bad=false) {
+    byId("carveStatus").textContent=message;
+    byId("carveStatus").dataset.error=String(bad);
+  }
+  function hideSerial() {
+    byId("carveCode").value="";
+    byId("carveOut").hidden=true;
+  }
+  function resetCarve(){
+    carveEpoch++;carveRows=[];carveReady=false;carveBusy=false;
+    byId("quoteTab").disabled=false;byId("carveForm").reset();byId("carveSearch").value="";
+    byId("carveRows").replaceChildren();byId("carveCount").textContent="";
+    hideSerial();carveMsg("");selectProduct(false);
+  }
+  function selectProduct(carve) {
+    byId("carvePanel").hidden=!carve;
+    byId("quotePanel").hidden=carve;
+    byId("carveExit").hidden=!carve;
+    byId("carveTab").setAttribute("aria-pressed",String(carve));
+    byId("quoteTab").setAttribute("aria-pressed",String(!carve));
+    if(carve && !carveReady)carveCall();
+  }
+  function drawCarve(){
+    const tbody=byId("carveRows"), q=byId("carveSearch").value.trim().toLowerCase();
+    const rows=carveRows.filter(r=>[r.device,r.note,r.tail].join(" ").toLowerCase().includes(q));
+    tbody.replaceChildren();
+    byId("carveCount").textContent="显示 "+rows.length+" / 共 "+carveRows.length+" 条";
+    if(!rows.length){
+      const td=tbody.insertRow().insertCell();
+      td.colSpan=6;td.className="empty";td.textContent=q?"没有匹配的授权":"尚未发放刻影序列号";return;
+    }
+    for(const r of rows){
+      const tr=tbody.insertRow(), badge=document.createElement("span");
+      badge.className=r.locked?"tag bad":"tag on";badge.textContent=r.locked?"已停用":"已启用";
+      tr.insertCell().append(badge);
+      for(const v of [r.note||"—",r.tail,r.device,new Date(r.created).toLocaleString("zh-CN",{timeZone:"Asia/Shanghai",hour12:false})])tr.insertCell().textContent=v;
+      const cell=tr.insertCell();
+      for(const action of [r.locked?"unlock":"lock","transfer"]){
+        const btn=document.createElement("button");
+        btn.type="button";btn.className="btn btn-ghost btn-sm";
+        btn.textContent=({unlock:"恢复",lock:"停用",transfer:"换机"})[action];
+        btn.disabled=carveBusy;
+        btn.onclick=()=>{
+          const req={id:r.id,revision:r.revision,action};
+          let detail="刻影 · 尾号 "+r.tail+"  "+r.note;
+          if(action==="transfer"){
+            const device=prompt("粘贴新电脑的刻影设备码");
+            if(!device)return;
+            req.device=device.trim().toUpperCase();
+            if(!/^KYD4(?:-[A-F0-9]{4}){6}$/.test(req.device)||req.device===r.device)return carveMsg("请提供不同的有效设备码。",true);
+            detail+="\n新设备 "+req.device+(r.locked?"\n该号仍将保持停用。":"");
+          }
+          if(confirm("确定"+btn.textContent+"？\n"+detail+(action==="unlock"?"":"\n旧设备的离线授权可能继续有效至 7 天期满。")))carveCall(req);
+        };
+        cell.append(btn);
+      }
+    }
+  }
+  async function carveCall(body){
+    if(carveBusy||!getToken())return;
+    const epoch=++carveEpoch;
+    carveBusy=true;
+    function buttons() {
+      byId("carveIssue").disabled=carveBusy||!carveReady||!byId("carveOut").hidden;
+      byId("carveRefresh").disabled=carveBusy;
+      byId("quoteTab").disabled=carveBusy;
+      for(const b of byId("carveRows").querySelectorAll("button"))b.disabled=carveBusy;
+    }
+    buttons();carveMsg("正在处理…");
+    try{
+      const res=await fetch(carveURL+(body?"/admin":""),{method:body?"POST":"GET",headers:{Authorization:"Bearer "+getToken(),"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined,cache:"no-store",redirect:"error",signal:AbortSignal.timeout(12000)});
+      if(epoch!==carveEpoch)return;
+      if(res.status===401){setToken("");showGate("管理口令已失效，请重新登录。");return}
+      const d=await res.json();
+      if(epoch!==carveEpoch)return;
+      if(!res.ok||!d.ok){
+        const errors={device:"请核对 KYD4 设备码。",note:"请缩短备注并去掉特殊符号。",refresh:"记录已变化或操作过快，请稍等后刷新。",missing:"记录未找到，请刷新。",unconfigured:"刻影签发服务尚未配置。"};
+        return carveMsg(errors[d.error]||"刻影服务暂时不可用，请稍后刷新核对。",true);
+      }
+      if(!body){
+        carveRows=d.rows;carveReady=true;carveMsg("");
+      }else{
+        carveRows=[d.row,...carveRows.filter(x=>x.id!==d.row.id)];
+        if(body.action==="issue"){
+          byId("carveCode").value=d.serial;byId("carveOut").hidden=false;
+          byId("carveForm").reset();
+        }
+        carveMsg("已保存。不同地区同步可能需要一分钟或更久。");
+      }
+      drawCarve();
+    }catch{if(epoch===carveEpoch)carveMsg("暂时无法确认操作结果，请刷新列表核对后再操作。",true)}
+    finally{if(epoch===carveEpoch){carveBusy=false;buttons()}}
+  }
+  byId("quoteTab").onclick=()=>selectProduct(false);
+  byId("carveTab").onclick=()=>selectProduct(true);
+  byId("carveExit").onclick=()=>byId("btnLogout").click();
+  byId("carveSearch").oninput=drawCarve;
+  byId("carveRefresh").onclick=()=>carveCall();
+  byId("carveForm").onsubmit=e=>{
+    e.preventDefault();
+    if(!carveReady||carveBusy||!byId("carveOut").hidden)return;
+    const device=byId("carveDevice").value.trim().toUpperCase();
+    if(!/^KYD4(?:-[A-F0-9]{4}){6}$/.test(device))return carveMsg("请从刻影激活页复制完整的 KYD4 设备码。",true);
+    carveCall({action:"issue",device,note:byId("carveNote").value.trim()});
+  };
+  byId("carveCopy").onclick=async()=>{
+    try{await navigator.clipboard.writeText(byId("carveCode").value);carveMsg("刻影序列号已复制。")}
+    catch{byId("carveCode").select();carveMsg("序列号已选中，请手动复制。")}
+  };
+  byId("carveDismiss").onclick=()=>{
+    if(confirm("收起后无法再次查看完整号码，已妥善保存？")){
+      hideSerial();byId("carveIssue").disabled=carveBusy||!carveReady;
+    }
+  };
   if (getToken()) load();
   else showGate();
 })();
