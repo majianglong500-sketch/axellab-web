@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://www.axellab.org/sitemap.xml

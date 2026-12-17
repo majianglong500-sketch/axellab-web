@@ -773,14 +773,18 @@ def assemble_public() -> None:
     for html in sorted(ROOT.glob("*.html")):
         shutil.copy2(html, PUBLIC / html.name)
 
-    for name in ("styles.css", "main.js", "data.js"):
+    for name in (
+        "styles.css", "main.js", "data.js", "form.js", "studies.js", "attractor.js",
+        "keying-release.js", "favicon.svg", "keying.svg", "mark.svg", "robots.txt", "sitemap.xml",
+    ):
         src = ROOT / name
         if src.exists():
             shutil.copy2(src, PUBLIC / name)
 
-    assets = ROOT / "assets"
-    if assets.exists():
-        shutil.copytree(assets, PUBLIC / "assets", dirs_exist_ok=True)
+    for name in ("assets", "fonts", "media"):
+        assets = ROOT / name
+        if assets.exists():
+            shutil.copytree(assets, PUBLIC / name, dirs_exist_ok=True)
 
     # Belt-and-suspenders if someone later nests unexpected files under dist/
     (PUBLIC / ".assetsignore").write_text(
@@ -795,6 +799,7 @@ def assemble_public() -> None:
             ]
         ),
         encoding="utf-8",
+        newline="\n",
     )
     # Quick size sanity: flag any file >= 25 MiB (Workers asset limit)
     limit = 25 * 1024 * 1024
@@ -819,6 +824,14 @@ def assemble_public() -> None:
 
 
 def main() -> None:
+    # The bilingual portfolio ships complete HTML, including redirects from the
+    # old slugs. Rebuilding the old five-project listing would overwrite them.
+    if (ROOT / "en-index.html").is_file():
+        for required in ("index.html", "projects.html", "fonts", "media", "attractor.js", "sitemap.xml"):
+            if not (ROOT / required).exists():
+                raise SystemExit(f"Missing portfolio resource: {required}")
+        assemble_public()
+        return
     print("Building AXEL LAB site from content/ …")
     if not CONTENT.exists():
         raise SystemExit("content/ missing")

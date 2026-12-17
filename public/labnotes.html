@@ -1,41 +1,39 @@
-<!doctype html>
-<html lang="zh">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>实验笔记 — AXEL LAB</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body class="lang-cn">
-  <header class="nav">
-    <div class="nav-inner">
-      <a class="logo" href="index.html"><span class="brace">AL</span> AXEL LAB</a>
-      <nav class="nav-links">
-        <a href="projects.html"><span class="cn">项目</span><span class="en">Work</span></a>
-        <a href="built-works.html"><span class="cn">落地案例</span><span class="en">Built Works</span></a>
-        <a href="index.html#process"><span class="cn">方法</span><span class="en">Process</span></a>
-        <a class="active" href="labnotes.html"><span class="cn">实验笔记</span><span class="en">Lab Notes</span></a>
-        <a href="about.html"><span class="cn">关于</span><span class="en">About</span></a>
-        <button class="lang-btn">EN</button>
-      </nav>
-    </div>
-  </header>
-  <main class="page">
-    <section>
-      <div class="eyebrow"><span class="cn">研究</span><span class="en">Research</span></div>
-      <h1 class="page-title"><span class="cn">实验笔记</span><span class="en">Lab Notes</span></h1>
-      <p class="hero-copy"><span class="cn">用来沉淀 Grasshopper 电池、Rhino 建模笔记、加工经验与可复用流程的地方。</span><span class="en">A launch-ready place for Grasshopper definitions, Rhino modeling notes, fabrication mistakes and reusable workflow records.</span></p>
-    </section>
-    <section>
-      <a class="note-row" href="#"><span class="no">LAB NOTE 001</span><h3><span class="cn">参数化旋转楼梯建模笔记</span><span class="en">Parametric Spiral Stair Modeling Note</span></h3><span class="date"><span class="cn">草稿</span><span class="en">Draft</span></span></a>
-      <a class="note-row" href="#"><span class="no">LIBRARY</span><h3><span class="cn">Grasshopper 案例库</span><span class="en">Grasshopper Examples Library</span></h3><span class="date"><span class="cn">草稿</span><span class="en">Draft</span></span></a>
-      <a class="note-row" href="#"><span class="no">VIDEO</span><h3><span class="cn">待整理的加工视频记录</span><span class="en">Video-only fabrication records to classify</span></h3><span class="date"><span class="cn">草稿</span><span class="en">Draft</span></span></a>
-    </section>
-    <footer><div><span class="cn">© 2026 AXEL LAB</span><span class="en">© 2026 AXEL LAB</span></div><div>axellab.org</div></footer>
-  </main>
-  <script src="main.js"></script>
-</body>
-</html>
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>设计实验 — AXEL LAB</title>
+<meta name="description" content="马江龙创立于乌鲁木齐的数字设计与制造实验室。探索参数化建模、商业空间、文化展陈与数控制造。"><meta name="theme-color" content="#090a0b"><link rel="canonical" href="https://www.axellab.org/labnotes"><meta property="og:title" content="设计实验 — AXEL LAB"><meta property="og:description" content="马江龙创立于乌鲁木齐的数字设计与制造实验室。探索参数化建模、商业空间、文化展陈与数控制造。"><meta property="og:image" content="https://www.axellab.org/media/model0.webp">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="styles.css">
+<script src="studies.js" defer></script><script src="main.js" defer></script><script src="attractor.js" defer></script><script src="form.js" defer></script></head>
+<body class="p-labnotes "><a class="skip" href="#main">跳到正文</a>
+<header><div class="wrap bar"><a class="logo" href="index.html" aria-label="AXEL LAB"><img src="mark.svg" width="64" height="26" alt="">AXEL LAB</a><nav id="nav"><a  href="projects.html">项目</a><a aria-current="page" href="labnotes.html">设计实验</a><a  href="films.html">影像</a><a  href="course.html">课程</a><a  href="software.html">软件</a><a  href="about.html">关于</a></nav>
+<div class="actions"><a class="language" data-lang href="en-labnotes.html" hreflang="en">EN</a><a href="about.html#contact" class="contact">联系 <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a><button class="toggle" aria-label="菜单" aria-controls="nav" aria-expanded="false"><i></i><i></i></button></div></div></header>
+<main id="main"><div class="wrap"><div class="pagehead"><div><span class="eyeline">COMPUTATIONAL DESIGN</span><h1>设计实验</h1></div><p>沿一条曲线布置截面，改变数量、扭转和宽度。拖动模型，看看相邻板片从哪个角度开始重叠。</p></div>
+<section class="machine" data-model="0"><div class="playground"><div class="stage"><img src="media/model0.webp" alt=""><canvas tabindex="0" aria-label="三维切片模型，拖动或用方向键旋转"></canvas></div><div class="modelbar"><span class="drag"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M1 12H23M5 8L1 12L5 16M19 8L23 12L19 16M12 1V23M8 5L12 1L16 5M8 19L12 23L16 19"/></svg>拖动旋转</span><div class="controller"><button data-step="-1" aria-label="上一件"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button><button data-pause aria-label="暂停"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3 21 12 6 21Z"/></svg></button><button data-step="1" aria-label="下一件"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 12H20M13 5l7 7-7 7"/></svg></button></div></div></div>
+<div class="settings"><span class="mono">FIG. <span data-num>01</span> / 03</span><h2><span data-m="0" >交叠环</span><span data-m="1" hidden>扭转带</span><span data-m="2" hidden>三瓣曲线</span></h2><div class="modeltabs"><button data-mode="0">交叠环</button><button data-mode="1">扭转带</button><button data-mode="2">三瓣曲线</button></div>
+<label class="range"><span>切片数量</span><output>144</output><input type="range" min="42" max="200" value="144"></label><label class="range"><span>扭转幅度</span><output>100</output><input type="range" min="0" max="180" value="100"></label><label class="range"><span>截面宽度</span><output>100</output><input type="range" min="45" max="135" value="100"></label>
+<div class="cta"><button class="primary" data-save>导出 PNG ↓</button><button data-reset>重置 ↺</button></div></div></section>
+<section class="chapter"><div class="sec"><div><span class="num">02</span><h2>图形与构造</h2><small>PATTERN STUDIES</small></div></div><div id="studies" data-study="3"></div></section>
+
+<section class="chapter"><div class="sec"><div><span class="num">03</span><h2>实验笔记</h2><small>LAB NOTES</small></div></div><div class="catalog"><a class="card " href="cr-ribs.html"  data-id="cr-ribs">
+ <div class="picture"><img loading="lazy" decoding="async" width="2240" height="1680" alt="数字模型 · 连续曲面与分片方案对照" src="media/cr-ribs-01-s.webp" ><span class="open"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></span></div>
+ <div class="cardcap"><div><h3>弧形木凳 · 曲面与切片</h3><span>参数化木作</span></div><small class="mono">06 图</small></div></a><a class="card " href="cr-spiral.html"  data-id="cr-spiral">
+ <div class="picture"><img loading="lazy" decoding="async" width="1284" height="2160" alt="立面细节 · 踏步向中柱收拢" src="media/cr-spiral-01-s.webp" ><span class="open"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></span><span class="hasfilm"><svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3 21 12 6 21Z"/></svg></span></div>
+ <div class="cardcap"><div><h3>旋梯 · 从中柱展开</h3><span>Rhino 几何研究</span></div><small class="mono">03 图　01 片</small></div></a><a class="card " href="cr-pin-portrait.html"  data-id="cr-pin-portrait">
+ <div class="picture"><img loading="lazy" decoding="async" width="924" height="1124" alt="黑底钉线肖像 · 发丝、面部留白与投影" src="media/cr-pin-portrait-01-s.webp" ><span class="open"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></span><span class="hasfilm"><svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3 21 12 6 21Z"/></svg></span></div>
+ <div class="cardcap"><div><h3>钉线肖像 · 从灰度到坐标</h3><span>Grasshopper 图像采样</span></div><small class="mono">03 图　01 片</small></div></a><a class="card " href="cr-globe.html"  data-id="cr-globe">
+ <div class="picture"><img loading="lazy" decoding="async" width="720" height="960" alt="工作室内完成的球体与临时托座" src="media/cr-globe-01-s.webp" ><span class="open"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></span><span class="hasfilm"><svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3 21 12 6 21Z"/></svg></span></div>
+ <div class="cardcap"><div><h3>大型地球仪 · 球面展开</h3><span>曲面图形制作</span></div><small class="mono">03 图　01 片</small></div></a><a class="card " href="cr-shell.html"  data-id="cr-shell">
+ <div class="picture"><img loading="lazy" decoding="async" width="1080" height="764" alt="形态参考 · 滨水空间中的拱壳与环形坐席" src="media/cr-shell-01-s.webp" ><span class="open"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></span><span class="hasfilm"><svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3 21 12 6 21Z"/></svg></span></div>
+ <div class="cardcap"><div><h3>半圆景观 · 旋转拱壳</h3><span>Grasshopper 形态研究</span></div><small class="mono">04 图　01 片</small></div></a><a class="card " href="grasshopper-course.html"  data-id="grasshopper-course">
+ <div class="picture"><img loading="lazy" decoding="async" width="1376" height="730" alt="课程练习 · 彩色单元与曲面分带" src="media/grasshopper-course-01-s.webp" ><span class="open"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></span></div>
+ <div class="cardcap"><div><h3>Grasshopper 二级培训记录</h3><span>学习记录</span></div><small class="mono">06 图</small></div></a><a class="card " href="fd-tianjin-lines.html"  data-id="fd-tianjin-lines">
+ <div class="picture"><img loading="lazy" decoding="async" width="1152" height="1712" alt="「天进广告」红色书法与回旋线纹" src="media/fd-tianjin-lines-01-s.webp" ><span class="open"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></span></div>
+ <div class="cardcap"><div><h3>天进广告 · 流线字景</h3><span>字体与线条实验</span></div><small class="mono">01 图</small></div></a><a class="card " href="cr-timber-notes.html"  data-id="cr-timber-notes">
+ <div class="picture"><img loading="lazy" decoding="async" width="720" height="960" alt="墙面案例 · 竖向肋片的凹口组成字形" src="media/cr-timber-notes-01-s.webp" ><span class="open"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></span></div>
+ <div class="cardcap"><div><h3>设计观察 · 木质标识的三种深度</h3><span>标识案例观察</span></div><small class="mono">03 图</small></div></a><a class="card " href="cr-material-notes.html"  data-id="cr-material-notes">
+ <div class="picture"><img loading="lazy" decoding="async" width="720" height="1280" alt="叠片壁灯、折面字母、旋纹木盘、哥言咖啡门头与室内图形" src="media/cr-material-notes-01-s.webp" ><span class="open"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></span><span class="hasfilm"><svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3 21 12 6 21Z"/></svg></span></div>
+ <div class="cardcap"><div><h3>设计观察 · 叠片、凹槽与光</h3><span>材料与标识观察</span></div><small class="mono">01 片</small></div></a></div></section></div></main>
+<footer id="contact"><div class="wrap"><div class="footmain"><div><span class="eyeline">项目合作与交流</span><a class="biglink" href="mailto:majianglong500@gmail.com">Let’s talk. <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a></div>
+<div class="channels"><a href="mailto:majianglong500@gmail.com">majianglong500@gmail.com</a><a href="tel:+8613201200112">+86 132 0120 0112</a><span>中国 · 新疆 · 乌鲁木齐</span></div></div>
+<div class="footbottom"><a class="logo" href="index.html" aria-label="AXEL LAB"><img src="mark.svg" width="64" height="26" alt="">AXEL LAB</a><span>© 2026 AXEL LAB &nbsp; / &nbsp; 马江龙</span><a href="#main" class="totop">回到顶部 ↑</a></div></div></footer>
+<dialog id="viewer" aria-label="影像查看器"><div class="lighthead"><span class="mono" id="count"></span><button class="close" aria-label="关闭"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M12 3V21M3 12H21"/></svg></button></div><div class="screen"></div><div class="lightfoot"><button data-move="-1" aria-label="上一个"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button><p></p><button data-move="1" aria-label="下一个"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 12H20M13 5l7 7-7 7"/></svg></button></div></dialog>
+</body></html>

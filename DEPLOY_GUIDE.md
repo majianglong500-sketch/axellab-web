@@ -7,17 +7,13 @@
 - 托管：Cloudflare Pages / Workers（连接上述仓库）
 - 本地源码：`F:\AXEL LAB\axellab-git`（与仓库同步）
 
-## 改内容（推荐）
+## 更新双语网站
 
-见根目录 **《怎么换图改字.md》**。
+1. 修改根目录对应的中英文 HTML。项目图片与视频保存在 `media/`，字体保存在 `fonts/`。增加项目时同步更新项目索引、相关页和 `sitemap.xml`。保留旧地址的跳转页。
+2. 刻影正式发布时在 `keying-release.js` 填入 HTTPS 下载地址及版本号。AXEL 报价软件继续使用独立的更新清单。
+3. 运行 `python build.py`，检查 `public/` 并将它和源文件一起提交。仅修改媒体文件或下载配置时也要运行这一步。
 
-简要流程：
-
-1. 改 `content/某项目/文案.md` 和 `images/`
-2. 运行 `python build.py`（会生成页面，并组装可部署目录 `public/`）
-3. `git add -A && git commit -m "..." && git push`
-
-新增项目：复制 `content/_模板_新项目` → 改名 → 改文案与图 → 再 build。
+旧版 `content/` 文案与模板保留作存档。双语版直接使用根目录完整页面，构建时同时复制现有后台、软件更新文件和旧媒体。
 
 ## 为什么是 public/（重要）
 
