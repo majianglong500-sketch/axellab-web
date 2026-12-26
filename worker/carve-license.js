@@ -8,6 +8,11 @@ const PREFIX = "carve:v1:grant:";
 const PRODUCT = "axel-carve";
 const RELEASE = "4.0.51-web1";
 const RELEASE52 = "4.0.52";
+// Later editions, 4.0.57-r7 and so on, each have a workspace key of their own. A new edition
+// needs no change here. Editions listed as withdrawn are no longer activated or renewed.
+const EDITION = /^4\.\d{1,2}\.\d{1,3}-r[1-9]\d{0,2}$/;
+const WITHDRAWN = [];
+const known = r => typeof r === "string" && ([RELEASE,RELEASE52].includes(r) || EDITION.test(r)) && !WITHDRAWN.includes(r);
 // Public half of this edition's one-time X25519 build key. No caller can
 // choose or replace a recipient. Never put its private half in source control.
 const BUILD52 = "mhqKOut0tTDO7xcueZxyX2zPjQuQcpK1jfByM54CF1g";
@@ -61,9 +66,10 @@ async function wrapWorkspace(env, key, edition = RELEASE) {
     try{return encode(await crypto.subtle.encrypt({name:"RSA-OAEP",label:bytes(edition)},key,secret))}
     finally{secret.fill(0)}
   }
-  const material=await signToken(env,{purpose:"axel-carve/workspace-key/v1",release:RELEASE});
+  if(!known(edition)) throw Error();
+  const material=await signToken(env,{purpose:"axel-carve/workspace-key/"+(edition===RELEASE?"v1":"v3"),release:edition});
   const secret=await crypto.subtle.digest("SHA-256",bytes(material));
-  return encode(await crypto.subtle.encrypt({name:"RSA-OAEP",label:bytes(RELEASE)},key,secret));
+  return encode(await crypto.subtle.encrypt({name:"RSA-OAEP",label:bytes(edition)},key,secret));
 }
 // Release encryption uses X25519 + HKDF-SHA256. A public descriptor lets
 // the release builder encrypt without signing credentials or a build token.
@@ -100,7 +106,8 @@ async function build(env,b) {
   const k=await crypto.subtle.importKey("pkcs8",decode(env.AXEL_LICENSE_SIGN_KEY.trim()),{name:"Ed25519"},true,["sign"]);
   const {x}=await crypto.subtle.exportKey("jwk",k);
   if(!x || decode(x).length!==32) throw Error();
-  const release=b.release===RELEASE52?RELEASE52:RELEASE;
+  const release=b.release===undefined?RELEASE:b.release;
+  if(!known(release))return fail("release",400);
   return response({ok:true,release,issuer:x,wrapped:await wrapWorkspace(env,recipientKey.key,release)});
 }
 function safeRow(r) {
@@ -131,7 +138,7 @@ async function manage(store,b) {
   return response({ok:true,row:safeRow(row)});
 }
 async function activate(store,env,b) {
-  if(![RELEASE,RELEASE52].includes(b.release)||typeof b.serial!=="string"||!serialRE.test(b.serial)||
+  if(!known(b.release)||typeof b.serial!=="string"||!serialRE.test(b.serial)||
     typeof b.nonce!=="string"||!/^[A-Za-z0-9_-]{32}$/.test(b.nonce))return fail("invalid",400);
   const id=await digest(bytes(b.serial));
   const row=await store.get(PREFIX+id,{type:"json"});

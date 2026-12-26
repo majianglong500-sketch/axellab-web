@@ -29,8 +29,32 @@ export function pair(){
   const recipient=der.toString("base64url");
   const device='KYD4-'+c.createHash("sha256").update(der).digest('hex').slice(0,24).toUpperCase().match(/.{4}/g).join('-');
   const unwrap=v=>c.privateDecrypt({key:privateKey,oaepHash:'sha256',oaepLabel:Buffer.from('4.0.51-web1')},Buffer.from(v,'base64url'));
-  return {recipient,device,unwrap}
+  return {recipient,device,unwrap,privateKey}
 }
+test('every edition has a key of its own',async()=>{
+  const {call,publicKey}=fixture(), a=pair(), b=pair(), seen=new Set();
+  const open=(who,label,v)=>c.privateDecrypt({key:who.privateKey,oaepHash:'sha256',oaepLabel:Buffer.from(label)},Buffer.from(v,'base64url')).toString('hex');
+  const {body:{serial}}=await call('/admin',{action:'issue',device:a.device,note:''},true);
+  for(const release of ['4.0.51-web1','4.0.52','4.0.57-r7','4.0.57-r8','4.0.57-r10','4.1.0-r1']){
+    assert.equal((await call('/build',{recipient:b.recipient,release})).status,401);
+    const packaged=(await call('/build',{recipient:b.recipient,release},true)).body;
+    assert.equal(packaged.release,release);
+    const res=await call('/activate',{serial,recipient:a.recipient,release,nonce:c.randomBytes(24).toString('base64url')});
+    assert.equal(res.status,200);
+    const [token,sig]=res.body.token.split('.');
+    assert.ok(c.verify(null,Buffer.from(token),publicKey,Buffer.from(sig,'base64url')));
+    const grant=JSON.parse(Buffer.from(token,'base64url'));
+    assert.equal(grant.release,release);
+    const key=open(b,release,packaged.wrapped);
+    assert.equal(open(a,release,grant.wrapped),key);
+    assert.equal(key.length,64);seen.add(key);
+  }
+  assert.equal(seen.size,6);
+  for(const release of ['4.0.57-r0','4.0.57-r','4.0.57-r7 ','4.0.57-r7000','5.0.0-r1',['4.0.57-r7'],7,null]){
+    assert.equal((await call('/build',{recipient:b.recipient,release},true)).status,400);
+    assert.equal((await call('/activate',{serial,recipient:a.recipient,release,nonce:c.randomBytes(24).toString('base64url')})).status,400);
+  }
+});
 test('site admin, device-bound grant, signed envelope and isolation',async()=>{
   const {call,publicKey,env,mem}=fixture(), a=pair(), b=pair();
   const issue={action:'issue',device:a.device,note:'演练'};
